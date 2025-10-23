@@ -12,7 +12,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-indigo-50 dark:from-gray-900 dark:via-purple-900 dark:to-indigo-900 p-6">
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-slate-50 dark:from-gray-900 dark:via-slate-900 dark:to-gray-900 p-6">
   <div class="max-w-7xl mx-auto">
     <!-- Header -->
     <div class="bg-white dark:bg-gray-800 backdrop-blur-md p-6 flex justify-between items-center shadow-xl rounded-2xl mb-8 border border-gray-200 dark:border-gray-700">
@@ -71,13 +71,65 @@
             <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Avg Students/Dept</h3>
             <p id="avgDept" class="text-3xl font-bold text-purple-600 dark:text-purple-400 mt-1">0</p>
           </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="closeModalBtn" class="px-3 py-2 rounded bg-gray-100">Cancel</button>
-        <button type="submit" class="px-3 py-2 rounded bg-purple-600 text-white">Add</button>
+          <div class="bg-purple-100 dark:bg-purple-900 p-3 rounded-full">
+            <i class="fas fa-chart-bar text-purple-600 dark:text-purple-400 text-xl"></i>
+          </div>
+        </div>
       </div>
-    </form>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg mb-8 border border-gray-200 dark:border-gray-700">
+      <input type="text" id="search" placeholder="Search students by name, email, department, or year..." class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white transition-all duration-300">
+    </div>
+
+    <!-- Student Cards -->
+    <div id="studentCards" class="grid gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+
+    <!-- Students per Year Chart -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg mt-8 border border-gray-200 dark:border-gray-700">
+      <h2 class="text-2xl font-bold mb-6 text-purple-700 dark:text-purple-300 flex items-center">
+        <i class="fas fa-chart-bar mr-3"></i>Students per Year
+      </h2>
+      <div class="w-full h-64">
+        <canvas id="yearChart"></canvas>
+      </div>
+    </div>
   </div>
-</div>
+
+  <!-- Add Student Modal -->
+  <div id="addModal" class="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 w-full max-w-md shadow-2xl border border-gray-200 dark:border-gray-700 m-4">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-300">Add Student</h3>
+        <button id="closeModalBtn" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+      <form id="addStudentForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+          <input id="sName" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter full name" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+          <input id="sEmail" type="email" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter email" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Department</label>
+          <input id="sDept" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter department" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Year</label>
+          <input id="sYear" type="number" min="1" max="10" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter year (1-10)" required />
+        </div>
+        <div class="flex justify-end gap-3 pt-4">
+          <button type="button" id="cancelModalBtn" class="px-6 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300">Cancel</button>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-purple-700 text-white hover:from-purple-700 hover:to-purple-800 transition-all duration-300 transform hover:-translate-y-1">Add Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
 <!-- Edit Student Modal -->
 <div id="editModal" class="fixed inset-0 flex items-center justify-center bg-black/40 hidden z-50">
@@ -139,39 +191,22 @@ function renderStudentCards(data){
   const container = document.getElementById('studentCards');
   container.innerHTML = '';
 
-  const years = [...new Set(data.map(s => String(s.year)))].sort((a,b)=>Number(a)-Number(b));
-  years.forEach(y=>{
-    const yearStudents = data.filter(s => String(s.year) === y);
-    const yearDiv = document.createElement('div');
-    yearDiv.innerHTML = `<h2 class="text-xl font-bold text-purple-700 mb-2">Year ${y}</h2>`;
-
-    const departments = [...new Set(yearStudents.map(s => s.department || 'Unknown'))];
-    departments.forEach(d=>{
-      const deptStudents = yearStudents.filter(s => (s.department || '') === d);
-      const deptDiv = document.createElement('div');
-      deptDiv.innerHTML = `<h3 class="text-lg font-semibold text-indigo-600 mb-2">${d}</h3>`;
-      const cardsDiv = document.createElement('div');
-      cardsDiv.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4";
-
-      deptStudents.forEach(s=>{
-        cardsDiv.innerHTML += `
-          <div class="card bg-white rounded-xl shadow-md p-4 hover:shadow-xl transition">
-            <h4 class="font-bold text-purple-700 mb-1">${escapeHtml(s.name || '')}</h4>
-            <p class="text-gray-500 mb-1">Email: ${escapeHtml(s.email || '-')}</p>
-            <p class="text-gray-500 mb-1">Year: ${escapeHtml(String(s.year || '-'))}</p>
-            <button class="mt-2 px-3 py-1 bg-indigo-500 text-white text-sm rounded hover:bg-indigo-600 flex items-center gap-2"
-              onclick="openEditModal(${s.id}, '${escapeHtml(s.name)}', '${escapeHtml(s.email)}', '${escapeHtml(s.department)}', ${s.year})">
-              <i class="fas fa-pencil-alt"></i> Edit
-            </button>
-          </div>
-        `;
-      });
-
-      deptDiv.appendChild(cardsDiv);
-      yearDiv.appendChild(deptDiv);
-    });
-
-    container.appendChild(yearDiv);
+  data.forEach(s=>{
+    const card = document.createElement('div');
+    card.className = "card bg-white dark:bg-gray-800 rounded-xl shadow-md p-4 hover:shadow-xl transition border border-gray-200 dark:border-gray-700";
+    card.innerHTML = `
+      <div class="flex items-center justify-between mb-2">
+        <h4 class="font-bold text-purple-700 dark:text-purple-300 text-lg">${escapeHtml(s.name || '')}</h4>
+        <button class="text-indigo-500 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+          onclick="openEditModal(${s.id}, '${escapeHtml(s.name)}', '${escapeHtml(s.email)}', '${escapeHtml(s.department)}', ${s.year})">
+          <i class="fas fa-pencil-alt"></i>
+        </button>
+      </div>
+      <p class="text-gray-600 dark:text-gray-400 mb-1"><i class="fas fa-envelope mr-2"></i>${escapeHtml(s.email || '-')}</p>
+      <p class="text-gray-600 dark:text-gray-400 mb-1"><i class="fas fa-building mr-2"></i>${escapeHtml(s.department || '-')}</p>
+      <p class="text-gray-600 dark:text-gray-400"><i class="fas fa-calendar mr-2"></i>Year ${escapeHtml(String(s.year || '-'))}</p>
+    `;
+    container.appendChild(card);
   });
 }
 
@@ -219,23 +254,37 @@ function renderYearChart(){
 const addModal = document.getElementById('addModal');
 document.getElementById('openAddModalBtn').addEventListener('click', ()=> addModal.classList.remove('hidden'));
 document.getElementById('closeModalBtn').addEventListener('click', ()=> addModal.classList.add('hidden'));
+document.getElementById('cancelModalBtn').addEventListener('click', ()=> addModal.classList.add('hidden'));
 addModal.addEventListener('click', ev => { if (ev.target === addModal) addModal.classList.add('hidden'); });
 
 document.getElementById('addStudentForm').addEventListener('submit', async ev => {
   ev.preventDefault();
-  const newStudent = {
-    name: document.getElementById('sName').value.trim(),
-    email: document.getElementById('sEmail').value.trim(),
-    department: document.getElementById('sDept').value.trim(),
-    year: document.getElementById('sYear').value.trim()
-  };
+  const name = document.getElementById('sName').value.trim();
+  const email = document.getElementById('sEmail').value.trim();
+  const department = document.getElementById('sDept').value.trim();
+  const yearStr = document.getElementById('sYear').value.trim();
+  const year = parseInt(yearStr);
+
+  if (!name || !email || !department || !yearStr) {
+    alert('Please fill in all fields');
+    return;
+  }
+  if (isNaN(year) || year < 1 || year > 10) {
+    alert('Please enter a valid year between 1 and 10');
+    return;
+  }
+
+  const newStudent = { name, email, department, year };
   try {
     const res = await fetch('/api/students', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newStudent) });
-    if (!res.ok) throw new Error('Server error');
+    if (!res.ok) {
+      const errorData = await res.json();
+      throw new Error(errorData.error || 'Server error');
+    }
     addModal.classList.add('hidden');
     ev.target.reset();
     await loadStudents();
-  } catch (err) { console.error(err); alert('Failed to add student — check backend.'); }
+  } catch (err) { console.error(err); alert(`Failed to add student: ${err.message}`); }
 });
 
 // Modal logic (Edit)

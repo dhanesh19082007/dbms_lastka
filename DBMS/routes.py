@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request, render_template, Response, redirect, url_for, session
+from flask import Flask, jsonify, request, render_template, Response, redirect, url_for, session, flash
 from models import User, Student, Faculty, Course, Enrollment, Attendance, Examination, Result
 from utils import logger, validate_email, validate_required_fields
 import csv
@@ -36,10 +36,12 @@ def logout():
     logger.info("User logged out")
     return redirect(url_for('login'))
 
-# Require login for all pages except login
+# Require login for all pages except login and API
 @app.before_request
 def require_login():
     allowed_routes = ['login', 'static']
+    if request.path.startswith('/api'):
+        return  # Allow API routes
     if 'user' not in session and request.endpoint not in allowed_routes:
         return redirect(url_for('login'))
 
@@ -161,7 +163,7 @@ def add_student():
 
         result = Student.add(data)
         logger.info(f"Added new student: {data['name']}")
-        return jsonify(result)
+        return jsonify(result), 201
     except Exception as e:
         logger.error(f"Error adding student: {e}")
         return jsonify({'error': 'Internal server error'}), 500
@@ -231,7 +233,7 @@ def add_faculty():
 
         result = Faculty.add(data)
         logger.info(f"Added new faculty: {data['name']}")
-        return jsonify(result)
+        return jsonify(result), 201
     except Exception as e:
         logger.error(f"Error adding faculty: {e}")
         return jsonify({'error': 'Internal server error'}), 500
@@ -273,7 +275,7 @@ def add_course():
 
         result = Course.add(data)
         logger.info(f"Added new course: {data['name']}")
-        return jsonify(result)
+        return jsonify(result), 201
     except Exception as e:
         logger.error(f"Error adding course: {e}")
         return jsonify({'error': 'Internal server error'}), 500

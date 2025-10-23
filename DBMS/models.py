@@ -30,11 +30,12 @@ class Student:
         cursor.execute("""
             INSERT INTO students (name, department, year, email)
             VALUES (%s, %s, %s, %s)
-        """, (data['name'], data['department'], data['year'], data['email']))
+        """, (data['name'], data['department'], str(data['year']), data['email']))
+        student_id = cursor.lastrowid
         conn.commit()
         cursor.close()
         conn.close()
-        return {'message': 'Student added successfully'}
+        return {'message': 'Student added successfully', 'id': student_id}
 
     @staticmethod
     def update(student_id, data):
@@ -44,7 +45,7 @@ class Student:
             UPDATE students
             SET name=%s, department=%s, year=%s, email=%s
             WHERE id=%s
-        """, (data['name'], data['department'], data['year'], data['email'], student_id))
+        """, (data['name'], data['department'], str(data['year']), data['email'], student_id))
         conn.commit()
         cursor.close()
         conn.close()
@@ -87,13 +88,14 @@ class Faculty:
         conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute("""
-            INSERT INTO faculty (name, department, email)
-            VALUES (%s, %s, %s)
-        """, (data['name'], data['department'], data['email']))
+            INSERT INTO faculty (name, department, designation, email)
+            VALUES (%s, %s, %s, %s)
+        """, (data['name'], data['department'], data.get('designation', ''), data['email']))
+        faculty_id = cursor.lastrowid
         conn.commit()
         cursor.close()
         conn.close()
-        return {'message': 'Faculty added successfully'}
+        return {'message': 'Faculty added successfully', 'id': faculty_id}
 
     @staticmethod
     def update(faculty_id, data):
@@ -101,9 +103,9 @@ class Faculty:
         cursor = conn.cursor()
         cursor.execute("""
             UPDATE faculty
-            SET name=%s, department=%s, email=%s
+            SET name=%s, department=%s, designation=%s, email=%s
             WHERE id=%s
-        """, (data['name'], data['department'], data['email'], faculty_id))
+        """, (data['name'], data['department'], data.get('designation', ''), data['email'], faculty_id))
         conn.commit()
         cursor.close()
         conn.close()
