@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Results</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 font-sans p-6">
+
+    <h1 class="text-3xl font-bold mb-4">Results Dashboard</h1>
+
+    <!-- Search Bar -->
+    <input type="text" id="search" placeholder="Search by student, course, or year..." class="border p-2 rounded-lg w-1/3 shadow-sm mb-6 focus:outline-purple-500">
+
+    <!-- Results Table -->
+    <table class="min-w-full bg-white shadow rounded overflow-hidden mb-6">
+        <thead class="bg-purple-600 text-white">
+            <tr>
+                <th class="py-2 px-4">Student</th>
+                <th class="py-2 px-4">Year</th>
+                <th class="py-2 px-4">Course</th>
+                <th class="py-2 px-4">Marks</th>
+                <th class="py-2 px-4">Grade</th>
+            </tr>
+        </thead>
+        <tbody id="resultsTable"></tbody>
+    </table>
+
+    <!-- Failing Students Table -->
+    <h2 class="text-2xl font-bold mb-2">Failing Students</h2>
+    <table class="min-w-full bg-white shadow rounded overflow-hidden mb-6">
+        <thead class="bg-red-600 text-white">
+            <tr>
+                <th class="py-2 px-4">Student</th>
+                <th class="py-2 px-4">Year</th>
+                <th class="py-2 px-4">Course</th>
+                <th class="py-2 px-4">Marks</th>
+                <th class="py-2 px-4">Grade</th>
+            </tr>
+        </thead>
+        <tbody id="failingTable"></tbody>
+    </table>
+
+    <!-- Average Marks per Course Chart -->
+    <div class="bg-white p-4 rounded-xl shadow-md">
+        <h2 class="text-xl font-bold mb-4 text-purple-700">Average Marks per Course</h2>
+        <canvas id="avgChart"></canvas>
+    </div>
+
+<script>
+let resultsData = [];
+
+// Fetch results from API
+fetch('/api/results')
+    .then(res => res.json())
+    .then(data => {
+        resultsData = data;
+        renderTable(resultsData);
+        renderFailingTable(resultsData);
+        renderAvgChart(resultsData);
+    });
+
+// Render results table
+function renderTable(data){
+    const tbody = document.getElementById('resultsTable');
+    tbody.innerHTML = '';
+    data.forEach(r => {
+        tbody.innerHTML += `<tr>
+            <td class="py-2 px-4">${r.student}</td>
+            <td class="py-2 px-4">${r.year}</td>
+            <td class="py-2 px-4">${r.course}</td>
+            <td class="py-2 px-4">${r.marks}</td>
+            <td class="py-2 px-4">${r.grade}</td>
+        </tr>`;
+    });
+}
+
+// Render failing students (grade C or below)
+function renderFailingTable(data){
+    const tbody = document.getElementById('failingTable');
+    tbody.innerHTML = '';
+    data.filter(r => r.grade==='C' || r.grade==='D' || r.grade==='F')
+        .forEach(r=>{
+            tbody.innerHTML += `<tr>
+                <td class="py-2 px-4">${r.student}</td>
+                <td class="py-2 px-4">${r.year}</td>
+                <td class="py-2 px-4">${r.course}</td>
+                <td class="py-2 px-4">${r.marks}</td>
+                <td class="py-2 px-4">${r.grade}</td>
+            </tr>`;
+        });
+}
+
+// Search functionality
+document.getElementById('search').addEventListener('input', e=>{
+    const term = e.target.value.toLowerCase();
+    const filtered = resultsData.filter(r =>
+        r.student.toLowerCase().includes(term) ||
+        r.course.toLowerCase().includes(term) ||
+        r.year.toLowerCase().includes(term)
+    );
+    renderTable(filtered);
+    renderFailingTable(filtered);
+});
+
+// Average marks per course chart
+function renderAvgChart(data){
+    const courses = [...new Set(data.map(r=>r.course))];
+    const avgMarks = courses.map(c=>{
+        const courseData = data.filter(r=>r.course===c);
+        return Math.round(courseData.reduce((a,r)=>a+r.marks,0)/courseData.length);
+    });
+
+    const ctx = document.getElementById('avgChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: courses,
+            datasets: [{
+                label: 'Average Marks',
+                data: avgMarks,
+                backgroundColor: 'rgba(99, 102, 241, 0.7)'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Average Marks per Course' }
+            },
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            }
+        }
+    });
+}
+</script>
+</body>
+</html>

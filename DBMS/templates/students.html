@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Font Awesome for pencil icon -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+.card:hover {
+  transform: translateY(-5px) scale(1.02);
+  transition: all 0.3s ease-in-out;
+}
+</style>
+</head>
+<body class="bg-gradient-to-r from-purple-50 via-pink-50 to-indigo-50 font-sans">
+
+<!-- Navbar -->
+<nav class="bg-white/70 backdrop-blur-md p-4 flex justify-between items-center shadow-md sticky top-0 z-50">
+  <h1 class="text-2xl font-bold text-purple-700">Student Dashboard</h1>
+  <div class="flex items-center gap-3">
+    <button id="openAddModalBtn" class="bg-purple-600 text-white px-4 py-2 rounded-md shadow hover:opacity-90">+ Add Student</button>
+    <button id="exportBtn" class="bg-white border px-4 py-2 rounded-md shadow hover:bg-gray-50">Export</button>
+  </div>
+</nav>
+
+<!-- KPI Widgets -->
+<div class="grid grid-cols-4 gap-6 p-6">
+  <div class="card bg-white p-4 rounded-xl shadow-md text-center">
+    <h2 class="text-gray-500">Total Students</h2>
+    <p id="totalStudents" class="text-2xl font-bold text-purple-600">0</p>
+  </div>
+  <div class="card bg-white p-4 rounded-xl shadow-md text-center">
+    <h2 class="text-gray-500">Top Department</h2>
+    <p id="topDepartment" class="text-2xl font-bold text-purple-600">-</p>
+  </div>
+  <div class="card bg-white p-4 rounded-xl shadow-md text-center">
+    <h2 class="text-gray-500">Top Year</h2>
+    <p id="topYear" class="text-2xl font-bold text-purple-600">-</p>
+  </div>
+  <div class="card bg-white p-4 rounded-xl shadow-md text-center">
+    <h2 class="text-gray-500">Average Students/Dept</h2>
+    <p id="avgDept" class="text-2xl font-bold text-purple-600">0</p>
+  </div>
+</div>
+
+<!-- Search Bar -->
+<div class="flex justify-between p-6">
+  <input type="text" id="search" placeholder="Search students..." class="border p-2 rounded-lg w-1/3 shadow-sm focus:outline-purple-500">
+</div>
+
+<!-- Student Cards -->
+<div id="studentCards" class="p-6 grid gap-6"></div>
+
+<!-- Students per Year Chart -->
+<div class="bg-white p-4 rounded-xl shadow-md m-6">
+  <h2 class="text-xl font-bold mb-4 text-purple-700">Students per Year</h2>
+  <div class="w-full h-40">
+    <canvas id="yearChart"></canvas>
+  </div>
+</div>
+
+<!-- Add Student Modal -->
+<div id="addModal" class="fixed inset-0 flex items-center justify-center bg-black/40 hidden z-50">
+  <div class="bg-white rounded-xl p-6 w-96 shadow-lg">
+    <h3 class="text-lg font-bold text-purple-700 mb-4">Add Student</h3>
+    <form id="addStudentForm" class="space-y-3">
+      <input id="sName" class="w-full border p-2 rounded" placeholder="Full name" required />
+      <input id="sEmail" type="email" class="w-full border p-2 rounded" placeholder="Email" required />
+      <input id="sDept" class="w-full border p-2 rounded" placeholder="Department" required />
+      <input id="sYear" type="number" min="1" max="10" class="w-full border p-2 rounded" placeholder="Year (number only)" required />
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="closeModalBtn" class="px-3 py-2 rounded bg-gray-100">Cancel</button>
+        <button type="submit" class="px-3 py-2 rounded bg-purple-600 text-white">Add</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Student Modal -->
+<div id="editModal" class="fixed inset-0 flex items-center justify-center bg-black/40 hidden z-50">
+  <div class="bg-white rounded-xl p-6 w-96 shadow-lg">
+    <h3 class="text-lg font-bold text-purple-700 mb-4">Edit Student</h3>
+    <form id="editStudentForm" class="space-y-3">
+      <input id="editId" type="hidden" />
+      <input id="editName" class="w-full border p-2 rounded" placeholder="Full name" required />
+      <input id="editEmail" type="email" class="w-full border p-2 rounded" placeholder="Email" required />
+      <input id="editDept" class="w-full border p-2 rounded" placeholder="Department" required />
+      <input id="editYear" type="number" min="1" max="10" class="w-full border p-2 rounded" placeholder="Year" required />
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="closeEditModalBtn" class="px-3 py-2 rounded bg-gray-100">Cancel</button>
+        <button type="submit" class="px-3 py-2 rounded bg-purple-600 text-white">Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let students = [];
+let yearChartInstance = null;
+
+// Load students
+async function loadStudents(){
+  try {
+    const res = await fetch('/api/students');
+    students = await res.json();
+  } catch (err) {
+    console.error('Failed to fetch /api/students', err);
+    students = [];
+  }
+  renderKPIs();
+  renderStudentCards(students);
+  renderYearChart();
+}
+loadStudents();
+
+// Render KPI Cards
+function renderKPIs(){
+  document.getElementById('totalStudents').innerText = students.length;
+
+  const deptCount = {};
+  students.forEach(s=> deptCount[s.department] = (deptCount[s.department] || 0) + 1);
+  const deptKeys = Object.keys(deptCount);
+  document.getElementById('topDepartment').innerText = deptKeys.length ? deptKeys.reduce((a,b)=> deptCount[a]>deptCount[b]?a:b ) : '-';
+
+  const yearCount = {};
+  students.forEach(s=> yearCount[String(s.year)] = (yearCount[String(s.year)] || 0) + 1);
+  const yearKeys = Object.keys(yearCount);
+  document.getElementById('topYear').innerText = yearKeys.length ? yearKeys.reduce((a,b)=> yearCount[a]>yearCount[b]?a:b ) : '-';
+
+  const avgDept = Math.round(students.length / (deptKeys.length || 1));
+  document.getElementById('avgDept').innerText = avgDept || 0;
+}
+
+// Render Student Cards with Edit button (pencil icon)
+function renderStudentCards(data){
+  const container = document.getElementById('studentCards');
+  container.innerHTML = '';
+
+  const years = [...new Set(data.map(s => String(s.year)))].sort((a,b)=>Number(a)-Number(b));
+  years.forEach(y=>{
+    const yearStudents = data.filter(s => String(s.year) === y);
+    const yearDiv = document.createElement('div');
+    yearDiv.innerHTML = `<h2 class="text-xl font-bold text-purple-700 mb-2">Year ${y}</h2>`;
+
+    const departments = [...new Set(yearStudents.map(s => s.department || 'Unknown'))];
+    departments.forEach(d=>{
+      const deptStudents = yearStudents.filter(s => (s.department || '') === d);
+      const deptDiv = document.createElement('div');
+      deptDiv.innerHTML = `<h3 class="text-lg font-semibold text-indigo-600 mb-2">${d}</h3>`;
+      const cardsDiv = document.createElement('div');
+      cardsDiv.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4";
+
+      deptStudents.forEach(s=>{
+        cardsDiv.innerHTML += `
+          <div class="card bg-white rounded-xl shadow-md p-4 hover:shadow-xl transition">
+            <h4 class="font-bold text-purple-700 mb-1">${escapeHtml(s.name || '')}</h4>
+            <p class="text-gray-500 mb-1">Email: ${escapeHtml(s.email || '-')}</p>
+            <p class="text-gray-500 mb-1">Year: ${escapeHtml(String(s.year || '-'))}</p>
+            <button class="mt-2 px-3 py-1 bg-indigo-500 text-white text-sm rounded hover:bg-indigo-600 flex items-center gap-2"
+              onclick="openEditModal(${s.id}, '${escapeHtml(s.name)}', '${escapeHtml(s.email)}', '${escapeHtml(s.department)}', ${s.year})">
+              <i class="fas fa-pencil-alt"></i> Edit
+            </button>
+          </div>
+        `;
+      });
+
+      deptDiv.appendChild(cardsDiv);
+      yearDiv.appendChild(deptDiv);
+    });
+
+    container.appendChild(yearDiv);
+  });
+}
+
+// Search
+document.getElementById('search').addEventListener('input', e=>{
+  const q = e.target.value.toLowerCase();
+  const filtered = students.filter(s =>
+    (s.name || '').toLowerCase().includes(q) ||
+    (s.department || '').toLowerCase().includes(q) ||
+    (String(s.year || '')).includes(q) ||
+    (s.email || '').toLowerCase().includes(q)
+  );
+  renderStudentCards(filtered);
+});
+
+// Students per Year Chart
+function renderYearChart(){
+  const yearCount = {};
+  students.forEach(s => yearCount[s.year] = (yearCount[s.year] || 0) + 1);
+
+  const labels = Object.keys(yearCount);
+  const values = Object.values(yearCount);
+  const ctx = document.getElementById('yearChart');
+
+  if (yearChartInstance) {
+    yearChartInstance.data.labels = labels;
+    yearChartInstance.data.datasets[0].data = values;
+    yearChartInstance.update();
+    return;
+  }
+
+  yearChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ label: 'Number of Students', data: values, backgroundColor: '#8b5cf6' }] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
+    }
+  });
+}
+
+// Modal logic (Add)
+const addModal = document.getElementById('addModal');
+document.getElementById('openAddModalBtn').addEventListener('click', ()=> addModal.classList.remove('hidden'));
+document.getElementById('closeModalBtn').addEventListener('click', ()=> addModal.classList.add('hidden'));
+addModal.addEventListener('click', ev => { if (ev.target === addModal) addModal.classList.add('hidden'); });
+
+document.getElementById('addStudentForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const newStudent = {
+    name: document.getElementById('sName').value.trim(),
+    email: document.getElementById('sEmail').value.trim(),
+    department: document.getElementById('sDept').value.trim(),
+    year: document.getElementById('sYear').value.trim()
+  };
+  try {
+    const res = await fetch('/api/students', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newStudent) });
+    if (!res.ok) throw new Error('Server error');
+    addModal.classList.add('hidden');
+    ev.target.reset();
+    await loadStudents();
+  } catch (err) { console.error(err); alert('Failed to add student — check backend.'); }
+});
+
+// Modal logic (Edit)
+const editModal = document.getElementById('editModal');
+document.getElementById('closeEditModalBtn').addEventListener('click', () => editModal.classList.add('hidden'));
+editModal.addEventListener('click', ev => { if (ev.target === editModal) editModal.classList.add('hidden'); });
+
+function openEditModal(id, name, email, dept, year) {
+  document.getElementById('editId').value = id;
+  document.getElementById('editName').value = name;
+  document.getElementById('editEmail').value = email;
+  document.getElementById('editDept').value = dept;
+  document.getElementById('editYear').value = year;
+  editModal.classList.remove('hidden');
+}
+
+document.getElementById('editStudentForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const id = document.getElementById('editId').value;
+  const updatedStudent = {
+    name: document.getElementById('editName').value.trim(),
+    email: document.getElementById('editEmail').value.trim(),
+    department: document.getElementById('editDept').value.trim(),
+    year: document.getElementById('editYear').value.trim()
+  };
+  try {
+    const res = await fetch(`/api/students/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updatedStudent) });
+    if (!res.ok) throw new Error('Update failed');
+    editModal.classList.add('hidden');
+    await loadStudents();
+  } catch (err) { console.error(err); alert('Failed to update student — check backend.'); }
+});
+
+// Export
+document.getElementById('exportBtn').addEventListener('click', () => {
+  window.location.href = '/api/students/export';
+});
+
+// Escape HTML
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[s]));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>College DBMS Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body {
+    background: url('https://images.template.net/377856/Education-Graduation-Background-edit-online-1.jpg') no-repeat center center fixed;
+    background-size: cover;
+  }
+  .overlay {
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+  .card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+
+<!-- Header -->
+<header class="overlay text-center py-6">
+    <h1 class="text-4xl font-bold text-white">College DBMS</h1>
+</header>
+
+<!-- Hero Section -->
+<section class="overlay flex flex-col items-center justify-center flex-1 text-center py-16 px-6">
+    <h2 class="text-4xl font-extrabold text-white mb-4">Welcome to Your College Database</h2>
+    <p class="text-gray-200 text-lg mb-8 max-w-2xl">Manage students, faculty, courses, and results efficiently with a professional, easy-to-use interface.</p>
+    <div class="flex gap-4 flex-wrap justify-center">
+        <a href="/students" class="card px-8 py-6 bg-blue-500 rounded-xl shadow-lg hover:bg-blue-600 text-white font-semibold text-xl">Students</a>
+        <a href="/faculty" class="card px-8 py-6 bg-blue-500 rounded-xl shadow-lg hover:bg-blue-600 text-white font-semibold text-xl">Faculty</a>
+        <a href="/courses" class="card px-8 py-6 bg-blue-500 rounded-xl shadow-lg hover:bg-blue-600 text-white font-semibold text-xl">Courses</a>
+        <a href="/results" class="card px-8 py-6 bg-blue-500 rounded-xl shadow-lg hover:bg-blue-600 text-white font-semibold text-xl">Results</a>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-16 px-6 overlay">
+    <h3 class="text-3xl font-bold text-white mb-8 text-center">Why Choose This DBMS?</h3>
+    <div class="grid md:grid-cols-3 gap-8">
+        <div class="card bg-white p-6 rounded-xl shadow-md text-center hover:shadow-xl">
+            <h4 class="font-bold text-xl mb-2 text-indigo-600">Easy Management</h4>
+            <p class="text-gray-600">Organize student, faculty, course, and result data efficiently.</p>
+        </div>
+        <div class="card bg-white p-6 rounded-xl shadow-md text-center hover:shadow-xl">
+            <h4 class="font-bold text-xl mb-2 text-indigo-600">Data Analytics</h4>
+            <p class="text-gray-600">View KPIs, charts, and insights about students and results.</p>
+        </div>
+        <div class="card bg-white p-6 rounded-xl shadow-md text-center hover:shadow-xl">
+            <h4 class="font-bold text-xl mb-2 text-indigo-600">Secure & Reliable</h4>
+            <p class="text-gray-600">Role-based access ensures secure management of sensitive data.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-purple-700 text-white py-6 text-center">
+    &copy; 2025 College DBMS. All Rights Reserved.
+</footer>
+
+</body>
+</html>

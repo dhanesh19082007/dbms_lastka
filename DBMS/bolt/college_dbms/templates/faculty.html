@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Faculty</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Department</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for fac in faculty %}
+        <tr>
+            <td>{{ fac.id }}</td>
+            <td>{{ fac.name }}</td>
+            <td>{{ fac.email }}</td>
+            <td>{{ fac.department }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p><a href="#" class="btn btn-success">Add Faculty</a></p>
+{% endblock %}

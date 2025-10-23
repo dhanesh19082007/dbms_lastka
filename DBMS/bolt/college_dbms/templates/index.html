@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Welcome to College Database Management System</h1>
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Students</h5>
+                <p class="card-text">Total: {{ students }}</p>
+                <a href="{{ url_for('students') }}" class="btn btn-primary">View Students</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Faculty</h5>
+                <p class="card-text">Total: {{ faculty }}</p>
+                <a href="{{ url_for('faculty') }}" class="btn btn-primary">View Faculty</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Courses</h5>
+                <p class="card-text">Total: {{ courses }}</p>
+                <a href="{{ url_for('courses') }}" class="btn btn-primary">View Courses</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Results</h5>
+                <p class="card-text">Total: {{ results }}</p>
+                <a href="{{ url_for('results') }}" class="btn btn-primary">View Results</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
