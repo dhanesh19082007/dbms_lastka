@@ -1,87 +1,185 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Faculty Dashboard</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% extends "base.html" %}
+
+{% block title %}Faculty{% endblock %}
+
+{% block extra_head %}
 <style>
 .card:hover {
   transform: translateY(-5px) scale(1.02);
   transition: all 0.3s ease-in-out;
 }
 </style>
-</head>
-<body class="bg-gradient-to-r from-green-50 via-teal-50 to-emerald-50 font-sans">
+{% endblock %}
 
-<!-- Navbar -->
-<nav class="bg-white/70 backdrop-blur-md p-4 flex justify-between items-center shadow-md sticky top-0 z-50">
-  <h1 class="text-2xl font-bold text-green-700">Faculty Dashboard</h1>
-  <div class="flex items-center gap-3">
-    <button id="openAddModalBtn" class="bg-green-600 text-white px-4 py-2 rounded-md shadow hover:opacity-90">+ Add Faculty</button>
-    <button id="exportBtn" class="bg-white border px-4 py-2 rounded-md shadow hover:bg-gray-50">Export</button>
-  </div>
-</nav>
-
-<!-- KPI Widgets -->
-<div class="grid grid-cols-3 gap-6 p-6">
-  <div class="card bg-white p-4 rounded-xl shadow-md text-center">
-    <h2 class="text-gray-500">Total Faculty</h2>
-    <p id="totalFaculty" class="text-2xl font-bold text-green-600">0</p>
-  </div>
-  <div class="card bg-white p-4 rounded-xl shadow-md text-center">
-    <h2 class="text-gray-500">Top Department</h2>
-    <p id="topDepartment" class="text-2xl font-bold text-green-600">-</p>
-  </div>
-  <div class="card bg-white p-4 rounded-xl shadow-md text-center">
-    <h2 class="text-gray-500">Average Faculty/Dept</h2>
-    <p id="avgDept" class="text-2xl font-bold text-green-600">0</p>
-  </div>
-</div>
-
-<!-- Search Bar -->
-<div class="flex justify-between p-6">
-  <input type="text" id="search" placeholder="Search faculty..." class="border p-2 rounded-lg w-1/3 shadow-sm focus:outline-green-500">
-</div>
-
-<!-- Faculty Cards -->
-<div id="facultyCards" class="p-6 grid gap-6"></div>
-
-<!-- Add Faculty Modal -->
-<div id="addModal" class="fixed inset-0 flex items-center justify-center bg-black/40 hidden z-50">
-  <div class="bg-white rounded-xl p-6 w-96 shadow-lg">
-    <h3 class="text-lg font-bold text-green-700 mb-4">Add Faculty</h3>
-    <form id="addFacultyForm" class="space-y-3">
-      <input id="fName" class="w-full border p-2 rounded" placeholder="Full name" required />
-      <input id="fEmail" type="email" class="w-full border p-2 rounded" placeholder="Email" required />
-      <input id="fDept" class="w-full border p-2 rounded" placeholder="Department" required />
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="closeModalBtn" class="px-3 py-2 rounded bg-gray-100">Cancel</button>
-        <button type="submit" class="px-3 py-2 rounded bg-green-600 text-white">Add</button>
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-green-50 via-teal-50 to-emerald-50 dark:from-gray-900 dark:via-green-900 dark:to-teal-900 p-6">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="bg-white dark:bg-gray-800 backdrop-blur-md p-6 flex justify-between items-center shadow-xl rounded-2xl mb-8 border border-gray-200 dark:border-gray-700">
+      <div>
+        <h1 class="text-3xl font-bold text-green-700 dark:text-green-300 mb-2">Faculty Dashboard</h1>
+        <p class="text-gray-600 dark:text-gray-400">Manage and analyze faculty data efficiently</p>
       </div>
-    </form>
-  </div>
-</div>
-
-<!-- Edit Faculty Modal -->
-<div id="editModal" class="fixed inset-0 flex items-center justify-center bg-black/40 hidden z-50">
-  <div class="bg-white rounded-xl p-6 w-96 shadow-lg">
-    <h3 class="text-lg font-bold text-green-700 mb-4">Edit Faculty</h3>
-    <form id="editFacultyForm" class="space-y-3">
-      <input id="editId" type="hidden" />
-      <input id="editName" class="w-full border p-2 rounded" placeholder="Full name" required />
-      <input id="editEmail" type="email" class="w-full border p-2 rounded" placeholder="Email" required />
-      <input id="editDept" class="w-full border p-2 rounded" placeholder="Department" required />
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="closeEditModalBtn" class="px-3 py-2 rounded bg-gray-100">Cancel</button>
-        <button type="submit" class="px-3 py-2 rounded bg-green-600 text-white">Update</button>
+      <div class="flex items-center gap-4">
+        <button id="openAddModalBtn" class="bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+          <i class="fas fa-plus mr-2"></i>Add Faculty
+        </button>
+        <button id="exportBtn" class="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
+          <i class="fas fa-download mr-2"></i>Export
+        </button>
       </div>
-    </form>
+    </div>
+
+    <!-- KPI Widgets -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="card bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Total Faculty</h3>
+            <p id="totalFaculty" class="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">0</p>
+          </div>
+          <div class="bg-green-100 dark:bg-green-900 p-3 rounded-full">
+            <i class="fas fa-users text-green-600 dark:text-green-400 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      <div class="card bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Top Department</h3>
+            <p id="topDepartment" class="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">-</p>
+          </div>
+          <div class="bg-green-100 dark:bg-green-900 p-3 rounded-full">
+            <i class="fas fa-building text-green-600 dark:text-green-400 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      <div class="card bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Avg Faculty/Dept</h3>
+            <p id="avgDept" class="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">0</p>
+          </div>
+          <div class="bg-green-100 dark:bg-green-900 p-3 rounded-full">
+            <i class="fas fa-chart-bar text-green-600 dark:text-green-400 text-xl"></i>
+          </div>
+        </div>
+      </div>
+      <div class="card bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-gray-500 dark:text-gray-400 text-sm font-medium">Designations</h3>
+            <p id="designations" class="text-3xl font-bold text-green-600 dark:text-green-400 mt-1">0</p>
+          </div>
+          <div class="bg-green-100 dark:bg-green-900 p-3 rounded-full">
+            <i class="fas fa-graduation-cap text-green-600 dark:text-green-400 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg mb-8 border border-gray-200 dark:border-gray-700">
+      <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+        <input type="text" id="search" placeholder="Search faculty by name, email, department, or designation..." class="flex-1 border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-all duration-300">
+        <div class="flex gap-2">
+          <select id="departmentFilter" class="border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white">
+            <option value="">All Departments</option>
+          </select>
+          <select id="designationFilter" class="border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white">
+            <option value="">All Designations</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Faculty Cards -->
+    <div id="facultyCards" class="grid gap-8"></div>
+
+    <!-- Faculty per Department Chart -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg mt-8 border border-gray-200 dark:border-gray-700">
+      <h2 class="text-2xl font-bold mb-6 text-green-700 dark:text-green-300 flex items-center">
+        <i class="fas fa-chart-bar mr-3"></i>Faculty per Department
+      </h2>
+      <div class="w-full h-64">
+        <canvas id="deptChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Faculty Modal -->
+  <div id="addModal" class="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 w-full max-w-md shadow-2xl border border-gray-200 dark:border-gray-700 m-4">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-2xl font-bold text-green-700 dark:text-green-300">Add Faculty</h3>
+        <button id="closeModalBtn" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+      <form id="addFacultyForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+          <input id="fName" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter full name" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+          <input id="fEmail" type="email" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter email" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Department</label>
+          <input id="fDept" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter department" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Designation</label>
+          <input id="fDesignation" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter designation" required />
+        </div>
+        <div class="flex justify-end gap-3 pt-4">
+          <button type="button" id="cancelModalBtn" class="px-6 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300">Cancel</button>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-green-600 to-green-700 text-white hover:from-green-700 hover:to-green-800 transition-all duration-300 transform hover:-translate-y-1">Add Faculty</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Faculty Modal -->
+  <div id="editModal" class="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 w-full max-w-md shadow-2xl border border-gray-200 dark:border-gray-700 m-4">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-2xl font-bold text-green-700 dark:text-green-300">Edit Faculty</h3>
+        <button id="closeEditModalBtn" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+      <form id="editFacultyForm" class="space-y-4">
+        <input id="editId" type="hidden" />
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+          <input id="editName" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter full name" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+          <input id="editEmail" type="email" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter email" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Department</label>
+          <input id="editDept" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter department" required />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Designation</label>
+          <input id="editDesignation" class="w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:text-white transition-all duration-300" placeholder="Enter designation" required />
+        </div>
+        <div class="flex justify-end gap-3 pt-4">
+          <button type="button" id="cancelEditModalBtn" class="px-6 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300">Cancel</button>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-green-600 to-green-700 text-white hover:from-green-700 hover:to-green-800 transition-all duration-300 transform hover:-translate-y-1">Update Faculty</button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 
 <script>
 let faculty = [];
+let deptChartInstance = null;
 
 // Load faculty
 async function loadFaculty(){
@@ -94,6 +192,8 @@ async function loadFaculty(){
   }
   renderKPIs();
   renderFacultyCards(faculty);
+  renderDeptChart();
+  populateFilters();
 }
 loadFaculty();
 
@@ -108,6 +208,26 @@ function renderKPIs(){
 
   const avgDept = Math.round(faculty.length / (deptKeys.length || 1));
   document.getElementById('avgDept').innerText = avgDept || 0;
+
+  const designations = [...new Set(faculty.map(f => f.designation).filter(Boolean))].length;
+  document.getElementById('designations').innerText = designations;
+}
+
+// Populate filters
+function populateFilters(){
+  const deptSelect = document.getElementById('departmentFilter');
+  const designationSelect = document.getElementById('designationFilter');
+  
+  const departments = [...new Set(faculty.map(f => f.department).filter(Boolean))];
+  const designations = [...new Set(faculty.map(f => f.designation).filter(Boolean))];
+  
+  departments.forEach(dept => {
+    deptSelect.innerHTML += `<option value="${dept}">${dept}</option>`;
+  });
+  
+  designations.forEach(des => {
+    designationSelect.innerHTML += `<option value="${des}">${des}</option>`;
+  });
 }
 
 // Render Faculty Cards
@@ -119,19 +239,23 @@ function renderFacultyCards(data){
   departments.forEach(d=>{
     const deptFaculty = data.filter(f => (f.department || '') === d);
     const deptDiv = document.createElement('div');
-    deptDiv.innerHTML = `<h3 class="text-lg font-semibold text-green-700 mb-2">${d}</h3>`;
+    deptDiv.innerHTML = `<h2 class="text-2xl font-bold text-green-700 dark:text-green-300 mb-4 flex items-center"><i class="fas fa-building mr-3"></i>${d}</h2>`;
     const cardsDiv = document.createElement('div');
-    cardsDiv.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4";
+    cardsDiv.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6";
 
     deptFaculty.forEach(f=>{
       cardsDiv.innerHTML += `
-        <div class="card bg-white rounded-xl shadow-md p-4 hover:shadow-xl transition">
-          <h4 class="font-bold text-green-700 mb-1">${escapeHtml(f.name || '')}</h4>
-          <p class="text-gray-500 mb-1">Email: ${escapeHtml(f.email || '-')}</p>
-          <button class="mt-2 px-3 py-1 bg-green-500 text-white text-sm rounded hover:bg-green-600 flex items-center gap-1"
-            onclick="openEditModal(${f.id}, '${escapeHtml(f.name)}', '${escapeHtml(f.email)}', '${escapeHtml(f.department)}')">
-            ✏️ Edit
-          </button>
+        <div class="card bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 hover:shadow-xl transition-all duration-300 border border-gray-200 dark:border-gray-700">
+          <div class="flex justify-between items-start mb-4">
+            <h4 class="font-bold text-green-700 dark:text-green-300 text-lg">${escapeHtml(f.name || '')}</h4>
+            <button class="text-gray-400 hover:text-green-600 dark:hover:text-green-400 transition-colors" onclick="openEditModal(${f.id}, '${escapeHtml(f.name)}', '${escapeHtml(f.email)}', '${escapeHtml(f.department)}', '${escapeHtml(f.designation)}')">
+              <i class="fas fa-edit text-lg"></i>
+            </button>
+          </div>
+          <div class="space-y-2">
+            <p class="text-gray-600 dark:text-gray-400 flex items-center"><i class="fas fa-envelope mr-2"></i>${escapeHtml(f.email || '-')}</p>
+            <p class="text-gray-600 dark:text-gray-400 flex items-center"><i class="fas fa-graduation-cap mr-2"></i>${escapeHtml(f.designation || '-')}</p>
+          </div>
         </div>
       `;
     });
@@ -141,21 +265,65 @@ function renderFacultyCards(data){
   });
 }
 
-// Search
-document.getElementById('search').addEventListener('input', e=>{
-  const q = e.target.value.toLowerCase();
-  const filtered = faculty.filter(f =>
-    (f.name || '').toLowerCase().includes(q) ||
-    (f.department || '').toLowerCase().includes(q) ||
-    (f.email || '').toLowerCase().includes(q)
+// Search and Filter
+document.getElementById('search').addEventListener('input', filterFaculty);
+document.getElementById('departmentFilter').addEventListener('change', filterFaculty);
+document.getElementById('designationFilter').addEventListener('change', filterFaculty);
+
+function filterFaculty(){
+  const searchTerm = document.getElementById('search').value.toLowerCase();
+  const deptFilter = document.getElementById('departmentFilter').value;
+  const desFilter = document.getElementById('designationFilter').value;
+  
+  let filtered = faculty.filter(f =>
+    (f.name || '').toLowerCase().includes(searchTerm) ||
+    (f.department || '').toLowerCase().includes(searchTerm) ||
+    (f.email || '').toLowerCase().includes(searchTerm) ||
+    (f.designation || '').toLowerCase().includes(searchTerm)
   );
+  
+  if (deptFilter) filtered = filtered.filter(f => f.department === deptFilter);
+  if (desFilter) filtered = filtered.filter(f => f.designation === desFilter);
+  
   renderFacultyCards(filtered);
-});
+}
+
+// Faculty per Department Chart
+function renderDeptChart(){
+  const deptCount = {};
+  faculty.forEach(f => deptCount[f.department] = (deptCount[f.department] || 0) + 1);
+
+  const labels = Object.keys(deptCount);
+  const values = Object.values(deptCount);
+  const ctx = document.getElementById('deptChart');
+
+  if (deptChartInstance) {
+    deptChartInstance.data.labels = labels;
+    deptChartInstance.data.datasets[0].data = values;
+    deptChartInstance.update();
+    return;
+  }
+
+  deptChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ label: 'Number of Faculty', data: values, backgroundColor: '#10b981', borderRadius: 8 }] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { 
+        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 12 } }, grid: { color: '#e5e7eb' } }, 
+        x: { ticks: { font: { size: 12 } }, grid: { color: '#e5e7eb' } } 
+      }
+    }
+  });
+}
 
 // Modal logic (Add)
 const addModal = document.getElementById('addModal');
 document.getElementById('openAddModalBtn').addEventListener('click', ()=> addModal.classList.remove('hidden'));
 document.getElementById('closeModalBtn').addEventListener('click', ()=> addModal.classList.add('hidden'));
+document.getElementById('cancelModalBtn').addEventListener('click', ()=> addModal.classList.add('hidden'));
 addModal.addEventListener('click', ev => { if (ev.target === addModal) addModal.classList.add('hidden'); });
 
 document.getElementById('addFacultyForm').addEventListener('submit', async ev => {
@@ -164,6 +332,7 @@ document.getElementById('addFacultyForm').addEventListener('submit', async ev =>
     name: document.getElementById('fName').value.trim(),
     email: document.getElementById('fEmail').value.trim(),
     department: document.getElementById('fDept').value.trim(),
+    designation: document.getElementById('fDesignation').value.trim()
   };
   try {
     const res = await fetch('/api/faculty', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newFaculty) });
@@ -177,13 +346,15 @@ document.getElementById('addFacultyForm').addEventListener('submit', async ev =>
 // Modal logic (Edit)
 const editModal = document.getElementById('editModal');
 document.getElementById('closeEditModalBtn').addEventListener('click', () => editModal.classList.add('hidden'));
+document.getElementById('cancelEditModalBtn').addEventListener('click', () => editModal.classList.add('hidden'));
 editModal.addEventListener('click', ev => { if (ev.target === editModal) editModal.classList.add('hidden'); });
 
-function openEditModal(id, name, email, dept) {
+function openEditModal(id, name, email, dept, designation) {
   document.getElementById('editId').value = id;
   document.getElementById('editName').value = name;
   document.getElementById('editEmail').value = email;
   document.getElementById('editDept').value = dept;
+  document.getElementById('editDesignation').value = designation;
   editModal.classList.remove('hidden');
 }
 
@@ -194,6 +365,7 @@ document.getElementById('editFacultyForm').addEventListener('submit', async ev =
     name: document.getElementById('editName').value.trim(),
     email: document.getElementById('editEmail').value.trim(),
     department: document.getElementById('editDept').value.trim(),
+    designation: document.getElementById('editDesignation').value.trim()
   };
   try {
     const res = await fetch(`/api/faculty/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updatedFaculty) });
@@ -210,8 +382,7 @@ document.getElementById('exportBtn').addEventListener('click', () => {
 
 // Escape HTML
 function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[s]));
+  return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'<','>':'>','"':'"',"'":"&#39;"}[s]));
 }
 </script>
-</body>
-</html>
+{% endblock %}
